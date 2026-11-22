@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anatomy of a Disposable Vape</title>
+<style>
+  html,body{margin:0;height:100%;background:#080809;color:#ebe8e0;font-family:Georgia,serif;overflow:hidden}
+  #view{position:fixed;inset:0;cursor:grab;touch-action:none}
+  #view.drag{cursor:grabbing}
+  #map{position:absolute;left:0;top:0;width:5980px;height:3060px;transform-origin:0 0}
+  #map.fly{transition:transform var(--fly) cubic-bezier(.4,0,.2,1)}
+  #map img{display:block;width:5980px;height:3060px;user-select:none;-webkit-user-drag:none}
+  .hot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;cursor:pointer}
+  .hot:hover{box-shadow:0 0 0 2px #ebe8e0}
+  .hot.on{box-shadow:0 0 0 3px var(--glow),0 0 26px 6px rgba(255,179,71,.55)}
+  #fx{position:absolute;left:0;top:0;width:5980px;height:3060px;pointer-events:none;overflow:visible}
+  #fx path{fill:none;stroke-linecap:round}
+  .glow{filter:drop-shadow(0 0 6px var(--glow)) drop-shadow(0 0 14px rgba(255,150,40,.8))}
+  .flow{stroke:#ffcf8a;stroke-width:3;stroke-dasharray:70 520;animation:run 5s linear infinite;opacity:.75}
+  .flow.back{animation-direction:reverse;animation-duration:9s;opacity:.45}
+  @keyframes run{from{stroke-dashoffset:590}to{stroke-dashoffset:0}}
+  #here{stroke:#fff3dc;stroke-width:5;transition:d .9s}
+  #comet{stroke:#ffffff;stroke-width:7;opacity:0}
+  .stem{stroke:var(--glow);stroke-width:3;opacity:0}
+  @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+  #bar{position:fixed;left:16px;top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  #bar button{font:15px Georgia,serif;letter-spacing:.06em;color:#ebe8e0;background:rgba(8,8,9,.8);border:1px solid #8c8a82;padding:8px 14px;cursor:pointer}
+  #bar button:hover,#bar button.on{background:#ebe8e0;color:#080809}
+  #card{position:fixed;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:rgba(8,8,9,.92);border:1px solid #8c8a82;padding:16px 18px;display:none}
+  #card .st{font-size:12px;letter-spacing:.14em;color:var(--glow)}
+  #card h2{margin:6px 0 8px;font-size:20px}
+  #card p{margin:0;font-size:15px;line-height:1.5;color:#c9c6bd}
+  #card .x{position:absolute;right:10px;top:6px;cursor:pointer;font-size:20px;color:#8c8a82}
+  :root{--glow:#ffb347;--fly:.9s}
+  #dim{position:absolute;left:0;top:0;width:5980px;height:3060px;pointer-events:none}
+  #shade{transition:opacity .6s}
+  .tri{position:absolute;width:348px;height:300px;margin:-200px 0 0 -174px;cursor:pointer;clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .tri:hover{background:rgba(235,232,224,.10)}
+  .tri.on{background:rgba(255,179,71,.14)}
+  .trio{stroke:var(--glow);stroke-width:5;fill:none;opacity:0;transition:opacity .4s}
+  .trio.on{opacity:1}
+  #count{cursor:pointer}
+  #count{position:fixed;right:16px;top:14px;text-align:right;background:rgba(8,8,9,.85);border:1px solid #8c8a82;padding:10px 16px}
+  #count .n{font-size:34px;font-weight:bold;color:var(--glow);font-variant-numeric:tabular-nums}
+  #count .l{font-size:12px;letter-spacing:.08em;color:#c9c6bd}
+  #count .s{font-size:11px;color:#8c8a82}
+  @media (max-width:760px){#count .n{font-size:22px}#count .s{display:none}}
+  #hint{position:fixed;left:16px;bottom:14px;font-size:13px;color:#8c8a82;background:rgba(8,8,9,.85);padding:4px 8px;transition:opacity 1.2s}
+  @media (max-width:640px){#hint{display:none}}
+</style></head><body>
+<div id="view"><div id="map"><img src="base.png?v=20" alt="Anatomy of a Disposable Vape: a map of the resources, labour and waste behind one device"><svg id="dim" viewBox="0 0 5980 3060"><defs><mask id="m"><rect width="5980" height="3060" fill="#fff"/><g id="holes"></g></mask></defs><rect id="shade" width="5980" height="3060" fill="#080809" opacity="0" mask="url(#m)"/></svg><svg id="fx" viewBox="0 0 5980 3060">
+  <path class="flow glow" d="M120,1560 L5800,1560"/>
+  <path class="flow back glow" d="M5760,2780 L5760,2840 L200,2840 L200,2780"/>
+  <g id="stems" class="glow"></g><g id="trios" class="glow"></g>
+  <path id="here" class="glow" d="M0,1560 L0,1560"/>
+  <path id="comet" class="glow" d="M120,1560 L5800,1560"/>
+  <path id="loop" class="glow" d="M5760,2780 L5760,2840 L200,2840 L200,2780" style="stroke:#fff;stroke-width:7;opacity:0"/>
+</svg></div></div>
+<div id="bar"><button data-go="ALL">WHOLE MAP</button><button data-go="BIRTH">I. BIRTH</button><button data-go="LIFE">II. LIFE</button><button data-go="DEATH">III. DEATH</button><button data-go="AFTER">IV. AFTERLIFE</button><button id="tour">▶ FOLLOW ONE VAPE</button></div>
+<div id="count"><div class="l">SINCE YOU OPENED THIS PAGE, THE UK HAS THROWN AWAY</div><div class="n" id="cn">0</div><div class="l">VAPES AND PODS</div><div class="s" id="cs2">6.3 million a week · Material Focus 2026 · click to pause</div></div>
+<div id="card"><span class="x" id="close">×</span><div class="st" id="cs"></div><h2 id="ct"></h2><p id="cd"></p><p id="cb" style="margin-top:10px;font-size:13px;color:var(--glow)"></p></div>
+<div id="hint">drag to move · scroll to zoom · click a dot or a triangle · keys 0 1 2 3 4</div>
+<script>
+// the hint fades away after a few seconds so it does not sit on top of the source list
+setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 7000);
+// =====================================================================
+// SETTINGS - numbers I tuned by hand. Change one, save, refresh the page.
+// =====================================================================
+const SET = {
+  perWeek: 6300000,     // vapes and pods thrown away in the UK each week (Material Focus 2026) - drives the counter
+  tourStop: 2.4,        // seconds the camera waits at each stop in "follow one vape"
+  tourZoom: 1.15,       // how close the camera gets to a dot (1 = real size, 2 = twice as big)
+  glow: '#ffb347',      // colour of the light
+  fly: 0.9,             // seconds the camera takes to move from one place to another
+  branch: 350,          // milliseconds between one branch lighting up and the next one
+  dim: 0.86             // how dark the other layers get when one triangle is on (0 = no change, 1 = black)
+};
+document.documentElement.style.setProperty('--glow', SET.glow);
+document.documentElement.style.setProperty('--fly', SET.fly + 's');
+// ---- data: every dot on the map (position in the picture, title, what it says) ----
+const NODES = [{"s": "BIRTH", "x": 200, "y": 1420, "t": "LITHIUM", "d": "Greenbushes (Australia), Atacama (Chile) · brine, 18 months to evaporate", "p": null, "v": null, "c": "E", "b": [70, 1361, 485, 1500]}, {"s": "BIRTH", "x": 420, "y": 1260, "t": "COBALT", "d": "DR Congo, ~70% of world supply · hand-dug 'artisanal' mines", "p": null, "v": null, "c": "E", "b": [434, 1244, 706, 1318]}, {"s": "BIRTH", "x": 640, "y": 1100, "t": "COPPER / NICKEL / ALUMINIUM", "d": "Chile, Indonesia, Guinea · casing, contacts, cathode", "p": null, "v": null, "c": "E", "b": [654, 1084, 1041, 1158]}, {"s": "BIRTH", "x": 860, "y": 1420, "t": "CRUDE OIL", "d": "oil for the plastic casing (Defra 2024) · shell and mouthpiece", "p": null, "v": null, "c": "E", "b": [734, 1367, 1061, 1500]}, {"s": "BIRTH", "x": 1080, "y": 1260, "t": "TOBACCO or SYNTHETIC NICOTINE", "d": "+ propylene glycol + vegetable glycerine + 'Strawberry Ice'", "p": null, "v": null, "c": "E", "b": [954, 1204, 1515, 1318]}, {"s": "BIRTH", "x": 1300, "y": 1100, "t": "COTTON · KANTHAL WIRE", "d": "wick and coil · the only parts that 'burn'", "p": null, "v": null, "c": "E", "b": [1314, 1084, 1628, 1158]}, {"s": "BIRTH", "x": 96, "y": 1100, "t": "500,000 L OF BRINE", "d": "evaporated for each tonne of lithium carbonate (Flexer et al. 2018)", "p": 0, "v": [200, 1348], "c": "E", "b": [4, 1044, 353, 1180]}, {"s": "BIRTH", "x": 300, "y": 920, "t": "40,000 CHILDREN", "d": "worked in mines across southern DR Congo in 2014, many mining cobalt (UNICEF, cited by Amnesty)", "p": 1, "v": [420, 1188], "c": "L", "b": [168, 865, 575, 1022]}, {"s": "BIRTH", "x": 300, "y": 760, "t": "79% REFINED IN CHINA", "d": "share of the world's refined cobalt made in China in 2025 (Cobalt Institute 2026)", "p": 7, "v": [300, 848], "c": "E", "b": [198, 704, 597, 840]}, {"s": "BIRTH", "x": 1140, "y": 920, "t": "59% CHOOSE FRUIT", "d": "the flavour most used by 11-17 year olds who vape, Great Britain (ASH 2025)", "p": 4, "v": [1080, 1188], "c": "L", "b": [1014, 866, 1391, 1000]}, {"s": "BIRTH", "x": 150, "y": 600, "t": "88% GOES TO BATTERIES", "d": "of the world's lithium; use rose 20% in 2025 (USGS 2026)", "p": 6, "v": [96, 1028], "c": "E", "b": [24, 558, 468, 658]}, {"s": "BIRTH", "x": 720, "y": 920, "t": "1.9 g OF COPPER", "d": "in the cable of each disposable vape (Material Focus 2023)", "p": 2, "v": [640, 1028], "c": "E", "b": [594, 886, 972, 978]}, {"s": "BIRTH", "x": 260, "y": 1700, "t": "18650-TYPE Li-ion CELL", "d": "350–550 mAh · made in China · ≈ 0.15 g lithium each", "p": null, "v": null, "c": "E", "b": [190, 1642, 554, 1758]}, {"s": "BIRTH", "x": 620, "y": 1860, "t": "PCB + LED + AIRFLOW SENSOR", "d": "draw-activated · no button, no charger port", "p": null, "v": null, "c": "E", "b": [490, 1802, 1007, 1918]}, {"s": "BIRTH", "x": 980, "y": 2020, "t": "E-LIQUID POD", "d": "2 ml · 20 mg/ml nicotine · ≈ 600 puffs", "p": null, "v": null, "c": "E", "b": [918, 1962, 1251, 2078]}, {"s": "BIRTH", "x": 1340, "y": 1700, "t": "ASSEMBLY: SHENZHEN, BAO'AN", "d": "~90% of the world's devices (Caixin 2019) · hand assembly lines", "p": null, "v": null, "c": "L", "b": [1210, 1646, 1743, 1780]}, {"s": "BIRTH", "x": 260, "y": 2360, "t": "474 CHARGE CYCLES", "d": "what a 'disposable' cell survived in the lab before fading to 80% (UCL and Oxford, Joule 2023)", "p": 12, "v": [260, 1772], "c": "W", "b": [186, 2304, 531, 2462]}, {"s": "BIRTH", "x": 620, "y": 2200, "t": "WEEE CATEGORY 7", "d": "by law a vape is electrical waste: toys, leisure and sports equipment (Defra 2024)", "p": 13, "v": [620, 1932], "c": "X", "b": [494, 2144, 871, 2280]}, {"s": "BIRTH", "x": 1040, "y": 2200, "t": "20 mg/ml BY LAW", "d": "the UK nicotine cap; the liquid is about half propylene glycol, half glycerine (TRPR 2016, Defra 2024)", "p": 14, "v": [980, 2092], "c": "X", "b": [928, 2144, 1315, 2302]}, {"s": "BIRTH", "x": 1040, "y": 2360, "t": "2 ml BY LAW", "d": "the UK tank limit, about 600–650 puffs per device (Tobacco and Related Products Regulations 2016)", "p": 18, "v": [1040, 2272], "c": "X", "b": [914, 2329, 1324, 2462]}, {"s": "BIRTH", "x": 1540, "y": 2200, "t": "500,000 WORKERS", "d": "employed by e-cigarette factories in and around Shenzhen (Al Jazeera 2020)", "p": 15, "v": [1340, 1772], "c": "L", "b": [1414, 2160, 1819, 2280]}, {"s": "BIRTH", "x": 1540, "y": 2360, "t": "100 MILLION+ VAPERS", "d": "worldwide, including 15 million aged 13 to 15 (WHO 2025)", "p": 20, "v": [1540, 2272], "c": "L", "b": [1414, 2304, 1828, 2418]}, {"s": "BIRTH", "x": 1340, "y": 2520, "t": "$11 BILLION EXPORTED", "d": "China's e-cigarette exports in 2024 (Customs, via Yicai)", "p": 15, "v": [1340, 1772], "c": "L", "b": [1238, 2464, 1639, 2578]}, {"s": "BIRTH", "x": 1080, "y": 2680, "t": "OVER 80% MADE IN CHINA", "d": "of disposable vapes, by 5 or 6 major producers (Defra 2024)", "p": 22, "v": [1340, 2592], "c": "L", "b": [990, 2625, 1419, 2738]}, {"s": "BIRTH", "x": 1600, "y": 2680, "t": "2 MILLION JOBS", "d": "supported by the supply chain around Shenzhen (Al Jazeera 2020)", "p": 22, "v": [1340, 2592], "c": "L", "b": [1474, 2644, 1849, 2760]}, {"s": "LIFE", "x": 1700, "y": 1420, "t": "CONTAINER SHIP", "d": "Shenzhen to UK ports · 25–35 days by sea (DP World)", "p": null, "v": null, "c": "L", "b": [1570, 1364, 1953, 1478]}, {"s": "LIFE", "x": 2000, "y": 1260, "t": "UK IMPORT + VAT", "d": "£5–£6 on the shelf · ≈ 20 pence of lithium", "p": null, "v": null, "c": "L", "b": [1886, 1204, 2265, 1318]}, {"s": "LIFE", "x": 2240, "y": 1100, "t": "CORNER SHOP", "d": "or petrol station · behind the counter, next to sweets", "p": null, "v": null, "c": "L", "b": [2142, 1054, 2478, 1158]}, {"s": "LIFE", "x": 2660, "y": 1260, "t": "THE USER", "d": "5–7 days · 600 puffs · then 'empty'", "p": null, "v": null, "c": "L", "b": [2634, 1229, 2883, 1318]}, {"s": "LIFE", "x": 1720, "y": 920, "t": "£2.20 PER 10 ml", "d": "vaping products duty, charged from 1 October 2026 (GOV.UK)", "p": 26, "v": [2000, 1188], "c": "X", "b": [1594, 864, 1985, 978]}, {"s": "LIFE", "x": 1720, "y": 760, "t": "1 MILLION+ SEIZED", "d": "illicit vapes taken by Trading Standards in England, 2023/24 (NTS, DHSC)", "p": 29, "v": [1720, 848], "c": "L", "b": [1594, 719, 1983, 840]}, {"s": "LIFE", "x": 2240, "y": 920, "t": "59,900 SHOPS", "d": "sell vapes in the UK (DHSC estimate 2024)", "p": 27, "v": [2240, 1028], "c": "L", "b": [2114, 873, 2471, 978]}, {"s": "LIFE", "x": 2240, "y": 760, "t": "46% BUY IN SHOPS", "d": "of 11-17 year olds who vape; selling to under-18s is illegal (ASH 2025)", "p": 31, "v": [2240, 848], "c": "X", "b": [2114, 704, 2479, 840]}, {"s": "LIFE", "x": 2240, "y": 600, "t": "£1.325 BILLION", "d": "UK vaping industry turnover, 2021 (UKVIA, cited by Defra)", "p": 32, "v": [2240, 688], "c": "L", "b": [2114, 555, 2487, 658]}, {"s": "LIFE", "x": 2660, "y": 920, "t": "5.5 MILLION ADULTS", "d": "vape in Great Britain, 10% of adults (ASH 2026)", "p": 28, "v": [2660, 1188], "c": "L", "b": [2534, 870, 2925, 978]}, {"s": "LIFE", "x": 2660, "y": 760, "t": "60% EX-SMOKERS", "d": "of adults who vape; 8% have never smoked (ASH 2026)", "p": 34, "v": [2660, 848], "c": "L", "b": [2534, 704, 2897, 818]}, {"s": "BIRTH", "x": 1140, "y": 760, "t": "20% HAVE TRIED IT", "d": "of 11-17 year olds in Great Britain; 7% vape now (ASH 2025)", "p": 9, "v": [1140, 848], "c": "L", "b": [1052, 704, 1422, 818]}, {"s": "BIRTH", "x": 1140, "y": 600, "t": "29% SAW IT ONLINE", "d": "11-17 year olds who saw vape promotion online; TikTok named most (ASH 2025)", "p": 36, "v": [1140, 688], "c": "L", "b": [1060, 544, 1420, 680]}, {"s": "LIFE", "x": 1700, "y": 1860, "t": "1.3 MILLION / WEEK", "d": "thrown away in the UK, 2022 (Material Focus)", "p": null, "v": null, "c": "W", "b": [1714, 1844, 1958, 1918]}, {"s": "LIFE", "x": 1980, "y": 2020, "t": "5 MILLION / WEEK", "d": "2023 · four times more in one year", "p": null, "v": null, "c": "W", "b": [1994, 2004, 2229, 2078]}, {"s": "LIFE", "x": 2400, "y": 1860, "t": "1 JUNE 2025", "d": "UK bans single-use vapes", "p": null, "v": null, "c": "X", "b": [2414, 1844, 2617, 1896]}, {"s": "LIFE", "x": 2650, "y": 1700, "t": "6.3 MILLION / WEEK", "d": "still thrown away in 2026 - pods count too", "p": null, "v": null, "c": "W", "b": [2664, 1684, 2916, 1758]}, {"s": "LIFE", "x": 2400, "y": 2200, "t": "£200 FINE", "d": "for selling a single-use vape after the ban, then unlimited (GOV.UK)", "p": 40, "v": [2400, 1932], "c": "X", "b": [2274, 2144, 2640, 2280]}, {"s": "LIFE", "x": 2130, "y": 1700, "t": "8.2 MILLION / WEEK", "d": "2024, a wider count: pods and big-puff vapes too (Material Focus)", "p": null, "v": null, "c": "W", "b": [2018, 1644, 2392, 1780]}, {"s": "LIFE", "x": 1650, "y": 2020, "t": "22 FOOTBALL PITCHES", "d": "what a year of 2022's thrown-away vapes would cover (Material Focus 2022)", "p": 38, "v": [1700, 1932], "c": "W", "b": [1524, 1982, 1940, 2100]}, {"s": "LIFE", "x": 2000, "y": 2360, "t": "8 EVERY SECOND", "d": "nearly 5 million single-use vapes a week in 2023 (Material Focus)", "p": 39, "v": [1980, 2092], "c": "W", "b": [1894, 2304, 2260, 2440]}, {"s": "LIFE", "x": 2400, "y": 2360, "t": "42% USE PODS", "d": "pod devices are now the main device, up from 15% in 2024 (ASH 2026)", "p": 42, "v": [2400, 2272], "c": "L", "b": [2338, 2304, 2686, 2440]}, {"s": "LIFE", "x": 2540, "y": 2020, "t": "BELGIUM, THEN FRANCE", "d": "banned disposable vapes on 1 Jan and 26 Feb 2025 (Euronews, service-public.fr)", "p": 40, "v": [2400, 1932], "c": "X", "b": [2436, 1964, 2859, 2100]}, {"s": "LIFE", "x": 2990, "y": 2200, "t": "66% THREW THEM AWAY", "d": "of vapers in 2026, up from 61% in 2024 (Material Focus)", "p": 41, "v": [2650, 1772], "c": "W", "b": [2888, 2144, 3312, 2258]}, {"s": "LIFE", "x": 2500, "y": 2520, "t": "51% SWITCHED", "d": "to a reusable device after the ban, of those who kept vaping (ASH 2026)", "p": 46, "v": [2400, 2432], "c": "L", "b": [2374, 2475, 2749, 2600]}, {"s": "LIFE", "x": 2940, "y": 2520, "t": "2.2 MILLION STILL BOUGHT", "d": "single-use vapes a week in 2026, down from 7.3 million in 2024 (Material Focus)", "p": 48, "v": [2990, 2272], "c": "W", "b": [2814, 2469, 3291, 2600]}, {"s": "DEATH", "x": 2900, "y": 1420, "t": "GENERAL WASTE BIN", "d": "no take-back · 'disposable' means landfill", "p": null, "v": null, "c": "W", "b": [2802, 1362, 3176, 1478]}, {"s": "DEATH", "x": 3250, "y": 1260, "t": "WASTE TRUCK / SORTING LINE", "d": "crushed cell to short circuit to fire", "p": null, "v": null, "c": "W", "b": [3120, 1230, 3640, 1318]}, {"s": "DEATH", "x": 3600, "y": 1100, "t": "≈ 48% OF UK WASTE FIRES", "d": "started by lithium-ion batteries of all kinds, 200+ a year (Defra 2024)", "p": null, "v": null, "c": "W", "b": [3510, 1043, 3936, 1180]}, {"s": "DEATH", "x": 4020, "y": 1420, "t": "LANDFILL / INCINERATOR", "d": "cobalt and copper leach into soil", "p": null, "v": null, "c": "W", "b": [3894, 1374, 4353, 1478]}, {"s": "DEATH", "x": 3100, "y": 1100, "t": "VAPE LITTER", "d": "found at 17% of places surveyed in England (Keep Britain Tidy 2025)", "p": 51, "v": [2900, 1348], "c": "W", "b": [2974, 1056, 3364, 1180]}, {"s": "DEATH", "x": 3600, "y": 920, "t": "1,200+ BATTERY FIRES", "d": "at UK waste sites in a year, all battery types, up 71% on 2022 (Material Focus 2024)", "p": 53, "v": [3600, 1028], "c": "W", "b": [3474, 893, 3890, 1000]}, {"s": "DEATH", "x": 4020, "y": 920, "t": "BURNED OR BURIED", "d": "a binned vape is incinerated or sent to landfill (Defra 2024)", "p": 54, "v": [4020, 1348], "c": "W", "b": [3916, 864, 4284, 978]}, {"s": "DEATH", "x": 3100, "y": 920, "t": "TOXIC TO WILDLIFE", "d": "littered vapes; their batteries could be classed as hazardous waste (Defra 2024)", "p": 55, "v": [3100, 1028], "c": "W", "b": [2988, 864, 3360, 1000]}, {"s": "DEATH", "x": 4020, "y": 760, "t": "£200 MILLION A YEAR", "d": "estimated cost of collecting and recycling every UK vape (Material Focus 2023)", "p": 57, "v": [4020, 848], "c": "W", "b": [3894, 726, 4304, 840]}, {"s": "DEATH", "x": 3000, "y": 1700, "t": "ENERGY LOST", "d": "a year of thrown-away vapes could power nearly 5,000 electric cars (Material Focus 2026)", "p": null, "v": null, "c": "W", "b": [3014, 1684, 3238, 1866]}, {"s": "DEATH", "x": 3450, "y": 1860, "t": "RECYCLING POINT", "d": "33% of vapers say they recycle (Material Focus 2026) · take-back bins in shops", "p": null, "v": null, "c": "W", "b": [3322, 1805, 3702, 1940]}, {"s": "DEATH", "x": 3900, "y": 2020, "t": "BACK TO 'MINE'", "d": "the loop that does not close", "p": null, "v": null, "c": "W", "b": [3770, 1962, 4129, 2078]}, {"s": "DEATH", "x": 3560, "y": 2200, "t": "£0.40–£1 EACH", "d": "the cost of recycling one vape; it can only be taken apart by hand (Defra 2024)", "p": 61, "v": [3450, 1932], "c": "W", "b": [3462, 2144, 3811, 2280]}, {"s": "DEATH", "x": 3620, "y": 1700, "t": "ONLY 11% OF SHOPS", "d": "offered take-back when checked, though sellers must by law (Material Focus 2024, GOV.UK)", "p": 61, "v": [3450, 1788], "c": "W", "b": [3494, 1651, 3893, 1780]}, {"s": "DEATH", "x": 4060, "y": 2200, "t": "OVER 3× BY 2040", "d": "expected rise in lithium demand (IEA 2026)", "p": 62, "v": [3900, 2092], "c": "E", "b": [3934, 2146, 4327, 2258]}, {"s": "DEATH", "x": 3300, "y": 2360, "t": "ONLY ABOUT 1%", "d": "of vapes handed back to a shop or tip end up actually recycled (Defra 2024)", "p": 61, "v": [3450, 1932], "c": "W", "b": [3174, 2304, 3558, 2440]}, {"s": "AFTER", "x": 4670, "y": 1360, "t": "ROYAL ASSENT, 29 APRIL 2026", "d": "the Tobacco and Vapes Bill became law as the Tobacco and Vapes Act 2026 (DHSC)", "p": null, "v": null, "c": "X", "b": [4544, 1307, 5053, 1440]}, {"s": "AFTER", "x": 4670, "y": 1160, "t": "BORN 2009 OR LATER", "d": "can never legally be sold tobacco: an offence for the seller from 1 January 2027 (Tobacco and Vapes Act 2026)", "p": 67, "v": [4670, 1288], "c": "X", "b": [4548, 1106, 4948, 1262]}, {"s": "AFTER", "x": 4670, "y": 960, "t": "NO MORE VAPE ADS", "d": "the Act bans advertising and sponsorship of vapes and nicotine products (DHSC 2026)", "p": 68, "v": [4670, 1088], "c": "X", "b": [4556, 915, 4935, 1040]}, {"s": "AFTER", "x": 4670, "y": 760, "t": "£2,500 ON THE SPOT", "d": "the planned fine for selling without a licence; the licence scheme is not yet in force (LGA briefing)", "p": 69, "v": [4670, 888], "c": "X", "b": [4566, 704, 4931, 862]}, {"s": "AFTER", "x": 5130, "y": 1260, "t": "VAPES GET CATEGORY 7.1", "d": "their own e-waste class since August 2025, so vape producers pay for vape recycling (Defra)", "p": null, "v": null, "c": "X", "b": [5004, 1207, 5454, 1340]}, {"s": "AFTER", "x": 5130, "y": 1040, "t": "MARKETPLACES PAY TOO", "d": "online marketplaces now count as the producer for overseas sellers' electricals (Defra 2025)", "p": 71, "v": [5130, 1188], "c": "X", "b": [5004, 999, 5455, 1142]}, {"s": "AFTER", "x": 5130, "y": 820, "t": "£5 DEPOSIT PROPOSED", "d": "waste firms asked for a refundable deposit on every vape; a proposal, not a law (Circular Online 2026)", "p": 72, "v": [5130, 968], "c": "X", "b": [5020, 764, 5422, 922]}, {"s": "AFTER", "x": 5590, "y": 1140, "t": "BATTERIES MUST COME OUT", "d": "from 18 February 2027 portable batteries sold in the EU must be removable by the user (EU Batteries Regulation)", "p": null, "v": null, "c": "X", "b": [5468, 1086, 5954, 1242]}, {"s": "AFTER", "x": 5590, "y": 920, "t": "50% OF THE LITHIUM", "d": "must be recovered from shredded batteries, the 'black mass', by 2027 under EU law; 80% by 2031", "p": 74, "v": [5590, 1068], "c": "W", "b": [5464, 864, 5869, 1000]}, {"s": "AFTER", "x": 4670, "y": 1720, "t": "600 PUFFS BECAME 3,600", "d": "rechargeable 'big puff' vapes replaced the 600-puff disposable (Material Focus 2026)", "p": null, "v": null, "c": "L", "b": [4564, 1667, 4993, 1800]}, {"s": "AFTER", "x": 4740, "y": 1940, "t": "217,000 A MONTH", "d": "vapes wrongly put in mixed recycling reach one waste firm, Biffa, a year after the ban (Material Focus 2026)", "p": 76, "v": [4670, 1792], "c": "W", "b": [4686, 1882, 4998, 2042]}, {"s": "AFTER", "x": 4670, "y": 2180, "t": "1.18 BILLION BINNED", "d": "vapes thrown away in the UK over four years (Material Focus 2026)", "p": 77, "v": [4740, 2012], "c": "W", "b": [4536, 2131, 4953, 2238]}, {"s": "AFTER", "x": 5130, "y": 1860, "t": "1.5 MILLION STOPPED", "d": "illegal vaping products held at UK ports in 2025/26, mostly e-liquids (National Trading Standards)", "p": null, "v": null, "c": "L", "b": [5028, 1807, 5407, 1962]}, {"s": "AFTER", "x": 5200, "y": 2100, "t": "POUCHES: 1.2% TO 3.0%", "d": "of 18-34 year olds in Great Britain use nicotine pouches, 2023 to 2026 (ASH 2026)", "p": 79, "v": [5130, 1932], "c": "L", "b": [5078, 2046, 5496, 2180]}, {"s": "AFTER", "x": 5590, "y": 2000, "t": "30,000+ RECYCLING POINTS", "d": "for vapes on the UK's Recycle Your Electricals locator (Material Focus 2026)", "p": null, "v": null, "c": "W", "b": [5496, 1943, 5945, 2080]}, {"s": "AFTER", "x": 4670, "y": 580, "t": "18 TO BUY A POUCH", "d": "an age of sale for nicotine pouches applies from 29 October 2026 (ASH 2026)", "p": 70, "v": [4670, 688], "c": "X", "b": [4544, 540, 4943, 660]}, {"s": "AFTER", "x": 5590, "y": 700, "t": "NEW ZEALAND TOO", "d": "banned the sale and supply of disposable vapes on 17 June 2025 (RNZ)", "p": 75, "v": [5590, 848], "c": "X", "b": [5472, 657, 5871, 780]}, {"s": "AFTER", "x": 4740, "y": 2420, "t": "47% DID NOT KNOW", "d": "of vapers say they did not know they could recycle their vapes (Material Focus 2026)", "p": 78, "v": [4670, 2252], "c": "W", "b": [4658, 2374, 5002, 2500]}, {"s": "AFTER", "x": 5130, "y": 2340, "t": "180,000 CHILDREN", "d": "about 3.2% of 11-17 year olds say they have tried nicotine pouches (ASH 2026)", "p": 80, "v": [5200, 2172], "c": "L", "b": [5036, 2285, 5374, 2420]}, {"s": "AFTER", "x": 5590, "y": 2240, "t": "43% COULD NOT", "d": "of people who tried to recycle a vape at a supermarket were unable to (Material Focus 2026)", "p": 81, "v": [5590, 2072], "c": "W", "b": [5466, 2187, 5859, 2320]}, {"s": "AFTER", "x": 5590, "y": 2480, "t": "BLACK MASS IS HAZARDOUS", "d": "the EU now classes shredded battery waste as hazardous waste (Circular Online)", "p": 86, "v": [5590, 2312], "c": "W", "b": [5460, 2429, 5952, 2560]}];
+// ---- the parts of the map you can jump to: [left, top, right, bottom] in picture pixels ----
+const AREAS = { ALL:[0,0,5980,3060], BIRTH:[0,560,1960,3060-330], LIFE:[1500,360,3140,3060-330], DEATH:[2760,560,4500,3060-330], AFTER:[4300,360,5980,3060-330] };
+const view = document.getElementById('view'), map = document.getElementById('map');
+const here = document.getElementById('here'), comet = document.getElementById('comet'), stems = document.getElementById('stems');
+const T0 = 120, T1 = 5800;                     // the main line runs from x = 120 to x = 5800, at y = 1560
+const TOP = 118;                              // room kept free at the top of the window for the buttons and the counter
+let x = 0, y = 0, k = 1;                       // where the picture sits on screen, and how big it is
+// which point of the main line is in the middle of the screen right now
+function centre(){ return Math.min(T1, Math.max(T0, (innerWidth/2 - x) / k)); }
+function apply(fly){ map.classList.toggle('fly', !!fly); map.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+  // "you are here": a short bright piece of the main line that follows you as you move
+  const c = centre(), w = Math.min(260, 90 / k); here.setAttribute('d', `M${Math.max(T0,c-w)},1560 L${Math.min(T1,c+w)},1560`); }
+// a streak of light that runs along the main line from one place to another
+function shoot(from, to, ms){
+  const len = T1 - T0, tail = 420, a = from - T0, b = to - T0, dir = b >= a ? 1 : -1;
+  comet.style.strokeDasharray = `${tail} ${len + tail}`;
+  comet.animate([{strokeDashoffset: -(a - (dir > 0 ? tail : 0)), opacity: 1}, {strokeDashoffset: -(b - (dir > 0 ? tail : 0)), opacity: 1, offset: .85}, {strokeDashoffset: -(b - (dir > 0 ? tail : 0)), opacity: 0}], {duration: ms, easing: 'cubic-bezier(.4,0,.2,1)'});
+}
+// one branch per dot; a first-level dot grows out of the main line, a second-level dot grows out of its parent dot (n.p)
+NODES.forEach(n => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('class', 'stem'); const a = n.p == null ? [n.x, 1560] : [NODES[n.p].x, NODES[n.p].y], v = n.v || a;   // v = end of the short trunk the branch forks from
+  p.setAttribute('d', `M${a[0]},${a[1]} L${v[0]},${v[1]} L${n.x},${n.y}`);
+  const L = Math.hypot(v[0] - a[0], v[1] - a[1]) + Math.hypot(n.x - v[0], n.y - v[1]); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; stems.appendChild(p); n.el = p; n.len = L; });
+function light(n, delay, stay){
+  n.el.animate([{strokeDashoffset: n.len, opacity: 1}, {strokeDashoffset: 0, opacity: 1, offset: .35}, {strokeDashoffset: 0, opacity: stay ? 1 : .0}], {duration: stay ? 500 : 1600, delay, fill: stay ? 'forwards' : 'none', easing: 'ease-out'});
+}
+function dark(){ NODES.forEach(n => n.el.getAnimations().forEach(a => a.cancel())); }
+// fit one area of the picture into the window
+function goTo(name){
+  const [l,t,r,b] = AREAS[name], W = innerWidth, H = innerHeight, from = centre();
+  k = Math.min(W/(r-l), (H-TOP)/(b-t)); x = (W-(r-l)*k)/2 - l*k; y = TOP + ((H-TOP)-(b-t)*k)/2 - t*k; apply(true);
+  document.querySelectorAll('#bar button').forEach(q => q.classList.toggle('on', q.dataset.go === name));
+  // feedback: light runs along the route to where you are going, then that part's branches light up one after another
+  dark(); shoot(from, name === 'ALL' ? T1 : centre(), 1100);
+  NODES.filter(n => name === 'ALL' || n.s === name).sort((p, q) => p.x - q.x).forEach((n, i) => light(n, 700 + i * (name === 'ALL' ? 45 : 110), false));
+}
+// zoom with the wheel, keeping the point under the mouse still
+view.addEventListener('wheel', e => { e.preventDefault();
+  const k2 = Math.min(3, Math.max(0.12, k * (e.deltaY < 0 ? 1.15 : 1/1.15)));
+  x = e.clientX - (e.clientX - x) * k2 / k; y = e.clientY - (e.clientY - y) * k2 / k; k = k2; apply(false); }, {passive:false});
+// drag to move
+let down = null, moved = false;
+view.addEventListener('pointerdown', e => { down = {px:e.clientX, py:e.clientY, x, y}; moved = false; view.setPointerCapture(e.pointerId); view.classList.add('drag'); });
+view.addEventListener('pointermove', e => { if(!down) return; const dx = e.clientX-down.px, dy = e.clientY-down.py;
+  if(Math.abs(dx)+Math.abs(dy) > 4) moved = true; x = down.x+dx; y = down.y+dy; apply(false); });
+view.addEventListener('pointerup', e => { view.classList.remove('drag'); view.releasePointerCapture(e.pointerId);
+  if(down && !moved){ stopTour(); const el = document.elementFromPoint(e.clientX, e.clientY);
+    if(el && el.classList.contains('hot')) pick(+el.dataset.i); else if(el && el.classList.contains('tri')) layer(el.dataset.c); else pick(-1); }
+  down = null; });
+// the clickable dots
+NODES.forEach((n,i) => { const h = document.createElement('div'); h.className = 'hot'; h.style.left = n.x+'px'; h.style.top = n.y+'px'; h.dataset.i = i; h.title = n.t; map.appendChild(h); });
+function pick(i){
+  document.querySelectorAll('.hot').forEach((h,j) => h.classList.toggle('on', j === i));
+  const card = document.getElementById('card');
+  dark();
+  if(i < 0){ card.style.display = 'none'; return; }
+  const n = NODES[i];
+  // light runs along the main line to this dot's branch, then the branch draws itself out to the dot and stays lit
+  const from = centre();
+  k = Math.max(k, SET.tourZoom); x = innerWidth/2 - (n.x+170)*k; y = innerHeight/2 - n.y*k; apply(true);
+  document.querySelectorAll('#bar button').forEach(q => q.classList.remove('on'));
+  // a second-level dot first lights the branch it grows from; any dot then sends light on into its own sub-branches
+  const chain = []; for(let q = n; q; q = q.p == null ? null : NODES[q.p]) chain.unshift(q);
+  shoot(from, chain[0].x, 800); chain.forEach((q, j) => light(q, 600 + j * SET.branch, true));
+  const grow = (q, t) => NODES.filter(c => c.p === NODES.indexOf(q)).forEach((c, j) => { light(c, t + j * 200, true); grow(c, t + SET.branch); });
+  grow(n, 600 + chain.length * SET.branch);
+  if(n.t.indexOf('BACK TO') === 0) runLoop(1400);
+  document.getElementById('cs').textContent = ({BIRTH:'I. BIRTH',LIFE:'II. LIFE',DEATH:'III. DEATH',AFTER:'IV. AFTERLIFE'})[n.s];
+  document.getElementById('ct').textContent = n.t; document.getElementById('cd').textContent = n.d;
+  const kids = NODES.filter(c => c.p === i).map(c => c.t), up = n.p == null ? '' : 'grows from: ' + NODES[n.p].t;
+  document.getElementById('cb').textContent = kids.length ? 'branches: ' + kids.join(' · ') : up; card.style.display = 'block';
+}
+document.getElementById('close').onclick = () => pick(-1);
+// ---- the counter: real rate, counted from the moment the page opened ----
+// click the counter to pause it, click again to go on
+const cn = document.getElementById('cn'), cbox = document.getElementById('count'); let secs = 0, last = performance.now(), paused = false;
+setInterval(() => { const now = performance.now(); if(!paused) secs += (now - last) / 1000; last = now; cn.textContent = Math.floor(secs * SET.perWeek / 604800).toLocaleString('en-GB'); }, 100);
+cbox.addEventListener('pointerdown', e => e.stopPropagation());
+cbox.onclick = () => { paused = !paused; document.getElementById('cs2').textContent = paused ? 'paused · click to go on' : '6.3 million a week · Material Focus 2026 · click to pause'; cn.style.opacity = paused ? .45 : 1; };
+// ---- the three triangles: each one is a layer (earth / labour + money / waste). Click one and everything else goes dark ----
+const TRIS = [{"c": "E", "x": 800, "y": 372, "t": "EARTH"}, {"c": "L", "x": 2300, "y": 372, "t": "LABOUR + MONEY"}, {"c": "W", "x": 3600, "y": 372, "t": "WASTE"}, {"c": "X", "x": 5130, "y": 372, "t": "LAW"}], holes = document.getElementById('holes'), shade = document.getElementById('shade'); let cur = null;
+const triPts = q => `${q.x},${q.y-200} ${q.x-174},${q.y+100} ${q.x+174},${q.y+100}`;
+TRIS.forEach(q => { const o = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); o.setAttribute('class', 'trio'); o.setAttribute('points', triPts(q)); o.dataset.c = q.c; document.getElementById('trios').appendChild(o);
+  const e = document.createElement('div'); e.className = 'tri'; e.style.left = q.x + 'px'; e.style.top = q.y + 'px'; e.dataset.c = q.c; e.title = q.t; map.appendChild(e); });
+function hole(x0, y0, x1, y1){ const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  r.setAttribute('x', x0 - 16); r.setAttribute('y', y0 - 16); r.setAttribute('width', x1 - x0 + 32); r.setAttribute('height', y1 - y0 + 32); r.setAttribute('rx', 14); r.setAttribute('fill', '#000'); holes.appendChild(r); }
+function layer(c){
+  cur = cur === c ? null : c; holes.innerHTML = ''; dark();
+  document.querySelectorAll('.tri, .trio').forEach(e => e.classList.toggle('on', e.dataset.c === cur));
+  document.querySelectorAll('.hot').forEach(e => e.classList.remove('on')); document.getElementById('card').style.display = 'none';
+  if(!cur){ shade.setAttribute('opacity', 0); return; }
+  const q = TRIS.find(z => z.c === cur); { const g = document.createElementNS('http://www.w3.org/2000/svg', 'polygon'); g.setAttribute('points', `${q.x},${q.y-225} ${q.x-200},${q.y+115} ${q.x+200},${q.y+115}`); g.setAttribute('fill', '#000'); holes.appendChild(g); hole(q.x - 170, q.y - 250, q.x + 170, q.y - 215); hole(q.x - 170, q.y + 108, q.x + 170, q.y + 130); }
+  const mine = NODES.filter(n => n.c === cur); mine.forEach(n => hole(n.b[0], n.b[1], n.b[2], n.b[3]));
+  shade.setAttribute('opacity', SET.dim);
+  const [l,t,r,b] = AREAS.ALL, W = innerWidth, H = innerHeight; k = Math.min(W/(r-l), (H-TOP)/(b-t)); x = (W-(r-l)*k)/2 - l*k; y = TOP + ((H-TOP)-(b-t)*k)/2 - t*k; apply(true);
+  // light every branch of this layer, parents before children, left to right
+  mine.sort((p, z) => (p.p == null ? 0 : 1) - (z.p == null ? 0 : 1) || p.x - z.x).forEach((n, i) => light(n, 300 + i * 90, true));
+}
+// ---- light running back along the dotted line from the last stop to the first: what is thrown away has to be mined again ----
+const loop = document.getElementById('loop');
+function runLoop(delay){ const L = loop.getTotalLength(), tail = 500; loop.style.strokeDasharray = `${tail} ${L + tail}`;
+  loop.animate([{strokeDashoffset: tail, opacity: 1}, {strokeDashoffset: -L, opacity: 1, offset: .9}, {strokeDashoffset: -L, opacity: 0}], {duration: 3200, delay, easing: 'ease-in-out'}); }
+// ---- follow one vape: the camera walks the whole route by itself, stop by stop ----
+let tourT = null; const tourB = document.getElementById('tour');
+function stopTour(){ if(tourT){ clearTimeout(tourT); tourT = null; tourB.textContent = '▶ FOLLOW ONE VAPE'; tourB.classList.remove('on'); } }
+function startTour(){
+  if(cur) layer(cur);
+  // the route: every first-level dot from left to right, each followed by the dots that grow out of it
+  const route = []; const add = i => { route.push(i); NODES.forEach((c, j) => { if(c.p === i) add(j); }); };
+  NODES.map((n, i) => i).filter(i => NODES[i].p == null).sort((a, b) => NODES[a].x - NODES[b].x).forEach(add);
+  let s = 0; tourB.textContent = '■ STOP'; tourB.classList.add('on');
+  const step = () => { if(s >= route.length){ tourT = null; stopTour(); pick(-1); goTo('ALL'); runLoop(900); return; }
+    pick(route[s++]); tourB.classList.add('on'); tourT = setTimeout(step, SET.tourStop * 1000); };
+  tourT = setTimeout(step, 10);
+}
+tourB.onclick = e => { e.stopPropagation(); if(tourT) { stopTour(); pick(-1); goTo('ALL'); } else startTour(); };
+tourB.addEventListener('pointerdown', e => e.stopPropagation());
+document.querySelectorAll('#bar button[data-go]').forEach(q => q.onclick = () => { stopTour(); goTo(q.dataset.go); });
+addEventListener('keydown', e => { const m = {'0':'ALL','1':'BIRTH','2':'LIFE','3':'DEATH','4':'AFTER'}[e.key]; if(m) goTo(m); if(e.key === 'Escape'){ stopTour(); pick(-1); if(cur) layer(cur); } });
+addEventListener('resize', () => goTo('ALL'));
+goTo('ALL');
+</script></body></html>
